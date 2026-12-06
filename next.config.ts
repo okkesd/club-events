@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
 
   images: {
+    // Keep optimized images for a day so sharp does not re-process them.
+    minimumCacheTTL: 86400,
     remotePatterns: [
       {
         protocol: 'https',

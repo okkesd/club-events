@@ -53,6 +53,8 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Cap the V8 heap so GC runs before the 1 GB host starts swapping.
+ENV NODE_OPTIONS="--max-old-space-size=160"
 
 # Copy only necessary files
 COPY --from=builder /app/public ./public

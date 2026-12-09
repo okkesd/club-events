@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { pageMetadata, eventStructuredData, jsonLd } from '@/app/lib/seo';
 import {getUI} from '@/i18n/server';
 import { Metadata } from 'next';
@@ -11,10 +11,22 @@ type EventPageProps = {
   params: Promise<{ id: string }>;
 };
 
+// generateMetadata and the page both need the event. Without this they made two
+// uncached round trips to the backend per view (the fetch is no-store, and the
+// visitor header made the two requests differ, so Next never deduped them).
+// cache() shares one fetch per id + visitor within a single render.
+const getEvent = cache(async (id: string) => {
+  // Visitor UUID: cookie (returning visitor) or header (first visit, set by middleware)
+  const cookieStore = await cookies();
+  const headersList = await headers();
+  const visitorId = cookieStore.get('visitor_id')?.value || headersList.get('x-visitor-id') || '';
+  return fetchEventById(id, visitorId);
+});
+
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const {t} = await getUI();
   const { id } = await params;
-  const event = await fetchEventById(id);
+  const event = await getEvent(id);
 
   if (!event) {
     return { title: t("Event Not Found"), robots: { index: false, follow: false } };
@@ -29,13 +41,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
 export default async function EventDetailPage({ params }: EventPageProps) {
   const { id } = await params;
-
-  // Read visitor UUID: cookie (returning visitor) or header (first visit, set by middleware)
-  const cookieStore = await cookies();
-  const headersList = await headers();
-  const visitorId = cookieStore.get('visitor_id')?.value || headersList.get('x-visitor-id') || '';
-
-  const event = await fetchEventById(id, visitorId);
+  const event = await getEvent(id);
 
   if (!event) notFound();
 

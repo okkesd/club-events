@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getAdminOpsReport, getAdminOpsReports, type AdminOpsReportSummary } from "@/app/lib/api";
 import { useUI } from "@/i18n/useUI";
+import ReportMarkdown from "@/app/components/ReportMarkdown";
 
 const labels = {
   tr: { title: "Sunucu raporları", note: "nginx gecikme raporu her gün 00:05'te sunucuda oluşturulur.", empty: "Henüz rapor yok.", error: "Raporlar yüklenemedi.", retry: "Yenile", loading: "Yükleniyor…", prev: "Önceki", next: "Sonraki", updated: "Güncellendi" },
@@ -73,7 +74,7 @@ export default function AdminOpsReportsPanel() {
             {text.updated}: {new Date(current.updatedAt).toLocaleString(locale, { timeZone: "Europe/Istanbul" })}
           </p>}
           {content === null ? <p role="status" className="p-4">{text.loading}</p> :
-            <pre className="overflow-x-auto p-4 text-xs leading-relaxed whitespace-pre">{content}</pre>}
+            <div className="p-4"><ReportMarkdown source={content} /></div>}
         </div>
       </div>}
   </section>;

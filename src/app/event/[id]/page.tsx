@@ -6,6 +6,7 @@ import { fetchEventById, resolveImageUrl } from '@/app/lib/api';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import EventDetailClient from './EventDetailClient';
+import EventViewTracker from '@/app/components/EventViewTracker';
 
 type EventPageProps = {
   params: Promise<{ id: string }>;
@@ -49,5 +50,6 @@ export default async function EventDetailPage({ params }: EventPageProps) {
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(eventStructuredData(event, image)) }} />
     <EventDetailClient event={event} />
+    <EventViewTracker eventId={event.id} />
   </>;
 }

@@ -164,6 +164,8 @@ async function handleMutation(
     const headers: Record<string, string> = {
       "x-api-key": API_SECRET || "",
       "X-Visitor-Id": getVisitorId(request),
+      // The backend skips bot user agents when counting views; this fetch has Node's own.
+      "X-Client-User-Agent": request.headers.get("user-agent") || "",
     };
 
     const forwardedFor = getForwardedChain(request);

@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Shield, CheckCircle2, XCircle, Clock, Search,
     MoreHorizontal, ExternalLink, Loader2,
-    AlertTriangle, X, Ban, Mail, Trash2, Instagram, Check, BarChart3
+    AlertTriangle, X, Ban, Mail, Trash2, Instagram, Check, BarChart3, FileText
 } from 'lucide-react';
 import { getAdminClubs, setClubVerification, getContacts, getAdminSubscriptions, cleanupStorage, getScrapedEvents, updateClub } from '@/app/lib/api';
 import { ClubData, ISubscription } from '@/app/lib/types';
@@ -14,6 +14,7 @@ import ScrapedEventsPanel from '@/app/components/ScrapedEventsPanel';
 import UserSuggestionsPanel from '@/app/components/UserSuggestionsPanel';
 import AdminMetricsPanel from '@/app/components/AdminMetricsPanel';
 import AdminRemindersPanel from '@/app/components/AdminRemindersPanel';
+import AdminOpsReportsPanel from '@/app/components/AdminOpsReportsPanel';
 import AdminCategoriesPanel from '@/app/components/AdminCategoriesPanel';
 import { listSuggestions } from '@/app/lib/suggestions';
 import { useAuth } from '../context/AuthContext';
@@ -83,7 +84,7 @@ function IgHandleCell({ club }: { club: ClubData }) {
 
 export default function AdminDashboard() {
   const {t, locale} = useUI();
-  const [activeTab, setActiveTab] = useState<'metrics' | 'pending' | 'verified' | 'blocked' | 'contacts' | 'subscribers' | 'scraped' | 'suggestions' | 'reminders' | 'categories'>('metrics');
+  const [activeTab, setActiveTab] = useState<'metrics' | 'pending' | 'verified' | 'blocked' | 'contacts' | 'subscribers' | 'scraped' | 'suggestions' | 'reminders' | 'categories' | 'reports'>('metrics');
 
   // Pending-count badge for the Scraped Events tab
   const [scrapedPending, setScrapedPending] = useState<number | null>(null);
@@ -128,7 +129,7 @@ export default function AdminDashboard() {
         fetchMessages();
     } else if (activeTab === 'subscribers') {
         fetchSubscribers();
-    } else if (activeTab === 'categories' || activeTab === 'reminders' || activeTab === 'metrics' || activeTab === 'scraped' || activeTab === 'suggestions') {
+    } else if (activeTab === 'categories' || activeTab === 'reminders' || activeTab === 'reports' || activeTab === 'metrics' || activeTab === 'scraped' || activeTab === 'suggestions') {
         setIsLoadingPage(false); // the panel loads its own data
     } else {
         fetchClubs();
@@ -318,6 +319,7 @@ export default function AdminDashboard() {
               { id: 'categories', icon: Shield, label: locale.startsWith('tr') ? 'Kategoriler' : locale.startsWith('fr') ? 'Catégories' : 'Categories' },
               { id: 'subscribers', icon: Mail, label: t('Subscribers') },
               { id: 'reminders', icon: Clock, label: locale.startsWith('tr') ? 'Hatırlatıcılar' : locale.startsWith('fr') ? 'Rappels' : 'Reminders' },
+              { id: 'reports', icon: FileText, label: locale.startsWith('tr') ? 'Raporlar' : locale.startsWith('fr') ? 'Rapports' : 'Reports' },
               { id: 'suggestions', icon: CheckCircle2, label: t('User suggestions'), count: suggestionsPending },
               { id: 'scraped', icon: Instagram, label: t('Scraped Events'), count: scrapedPending },
             ] as const).map(tab => (
@@ -335,7 +337,7 @@ export default function AdminDashboard() {
         {/* --- CONTENT AREA --- */}
         <div className="w-full min-w-0 flex-1 bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden transition-colors">
             
-            {activeTab === 'categories' ? <AdminCategoriesPanel /> : activeTab === 'reminders' ? <AdminRemindersPanel /> : activeTab === 'metrics' ? <AdminMetricsPanel /> : activeTab === 'suggestions' ? <UserSuggestionsPanel onPendingCountChange={setSuggestionsPending} /> : activeTab === 'scraped' ? (
+            {activeTab === 'reports' ? <AdminOpsReportsPanel /> : activeTab === 'categories' ? <AdminCategoriesPanel /> : activeTab === 'reminders' ? <AdminRemindersPanel /> : activeTab === 'metrics' ? <AdminMetricsPanel /> : activeTab === 'suggestions' ? <UserSuggestionsPanel onPendingCountChange={setSuggestionsPending} /> : activeTab === 'scraped' ? (
                 <ScrapedEventsPanel onPendingCountChange={setScrapedPending} />
             ) : isLoadingPage ? (
                 <div className="p-12 text-center text-gray-400 dark:text-gray-500 flex flex-col items-center gap-2">

@@ -1091,3 +1091,30 @@ export async function getCategoryClubs(): Promise<ClubData[]> {
   } while (page <= totalPages);
   return clubs.filter(club => club.role !== 'admin');
 }
+
+
+export interface AdminOpsReportSummary {
+  id: number;
+  kind: string;
+  date: string;
+  updatedAt: string;
+}
+
+export async function getAdminOpsReports(page = 1, kind = "nginx"): Promise<{
+  data: AdminOpsReportSummary[];
+  pagination: { page: number; pageSize: number; total: number; totalPages: number };
+}> {
+  const res = await fetch(`${getBaseUrl()}/api/proxy/admin/ops-reports?kind=${encodeURIComponent(kind)}&page=${page}&page_size=30`, {
+    headers: getAuthHeader(), cache: "no-store",
+  });
+  if (!res.ok) await handleApiError(res);
+  return res.json();
+}
+
+export async function getAdminOpsReport(id: number): Promise<AdminOpsReportSummary & { content: string }> {
+  const res = await fetch(`${getBaseUrl()}/api/proxy/admin/ops-reports/${id}`, {
+    headers: getAuthHeader(), cache: "no-store",
+  });
+  if (!res.ok) await handleApiError(res);
+  return (await res.json()).data;
+}
